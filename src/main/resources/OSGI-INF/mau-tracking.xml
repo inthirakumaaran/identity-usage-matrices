@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    DS 1.2 component descriptor for MAU Tracking Service Component.
+
+    Using the v1.2.0 namespace intentionally so that maven-bundle-plugin
+    generates:
+        Require-Capability: osgi.extender;
+            filter:="(&(osgi.extender=osgi.component)(version>=1.2.0)(!(version>=2.0.0)))"
+
+    This matches the DS capability provided by WSO2 IS 7.2's Equinox runtime,
+    avoiding the "Unresolved requirement: osgi.component version>=1.3.0" error
+    that the auto-generated DS 1.3 descriptor (from maven-bundle-plugin 5.x +
+    _dsannotations) causes.
+-->
+<scr:component xmlns:scr="http://www.osgi.org/xmlns/scr/v1.2.0"
+               name="org.wso2.is.analytics.mau.component"
+               immediate="true">
+
+    <implementation class="org.wso2.is.analytics.mau.internal.MAUTrackingServiceComponent"/>
+
+    <!--
+        MANDATORY / DYNAMIC reference to IdentityEventService.
+        DS delays activation until the service is available (cardinality="1..1"),
+        and re-binds without re-activating if it is replaced (policy="dynamic").
+        The bind/unbind method names match the ones in the implementation class.
+    -->
+    <reference name="identity.event.service"
+               interface="org.wso2.carbon.identity.event.services.IdentityEventService"
+               cardinality="1..1"
+               policy="dynamic"
+               bind="setIdentityEventService"
+               unbind="unsetIdentityEventService"/>
+
+</scr:component>
